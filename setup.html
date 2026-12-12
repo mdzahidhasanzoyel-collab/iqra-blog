@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQRA Admin Setup</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ background:#edf7f0;font-family:Arial,sans-serif;
+}
+.card{
+ width:100%;max-width:420px;background:white;
+ padding:25px;border-radius:16px;
+ box-shadow:0 8px 30px #0001;
+}
+h2{color:#176b45}
+p{color:#68756d;font-size:14px;line-height:1.6}
+label{display:block;margin-top:15px;font-size:14px}
+input{
+ width:100%;padding:13px;margin-top:7px;
+ border:1px solid #ddd;border-radius:8px;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:22px;
+ background:#176b45;color:white;border:0;
+ border-radius:8px;font-size:16px;
+}
+#message{font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>IQRA Admin Setup</h2>
+<p>প্রথম Admin Account তৈরি করুন। নিজের গোপন তথ্য এখানে লিখুন।</p>
+
+<form id="setupForm">
+<label>Admin Name</label>
+<input name="name" value="IQRA Admin" required>
+
+<label>Username</label>
+<input name="email" value="Admin@iqrablog" required>
+
+<label>Password (কমপক্ষে ১০ অক্ষর)</label>
+<input name="password" type="password" minlength="10" required>
+
+<label>BOOTSTRAP_SECRET</label>
+<input name="secret" type="password" required>
+
+<button type="submit">Create Admin Account</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+<script>
+document.getElementById("setupForm").addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ const form = new FormData(this);
+ const message = document.getElementById("message");
+
+ const name = form.get("name");
+ const email = form.get("email");
+ const password = form.get("password");
+ const secret = form.get("secret");
+
+ message.textContent = "Account তৈরি হচ্ছে...";
+
+ try {
+   const response = await fetch("/api/bootstrap", {
+     method: "POST",
+     headers: {
+       "Content-Type": "application/json",
+       "x-bootstrap-secret": secret
+     },
+     body: JSON.stringify({
+       name: name,
+       email: email,
+       password: password
+     })
+   });
+
+   const result = await response.json();
+
+   if (!response.ok) {
+     message.textContent = result.error || result.message || "Account তৈরি হয়নি। তথ্য যাচাই করুন।";
+     return;
+   }
+
+   this.reset();
+   message.textContent = "Admin Account তৈরি হয়েছে! Login পেজে যাচ্ছি...";
+   setTimeout(function(){
+     window.location.href = "/admin.html";
+   }, 1500);
+
+ } catch(error) {
+   message.textContent = "Connection Error! আবার চেষ্টা করুন।";
+ }
+});
+</script>
+</body>
+  </html>
